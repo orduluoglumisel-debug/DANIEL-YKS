@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YKS Sayısal Net Takip — 12. Sınıf MF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .tab-active { background-color: #4f46e5; color: #ffffff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+    .tab-inactive { color: #475569; background-color: transparent; }
+    .tab-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, nav, footer, .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-break-inside { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Uygulama Çubuğu -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0" title="YKS Sayısal Uçuş Paneli">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">YKS Net Takip</h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">12. Sınıf MF</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">ÖSYM TYT (120) &amp; AYT Sayısal (80) Deneme &amp; Tekrar Paneli</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="printSummaryBtn" type="button" title="Yazdır / PDF Özet" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Yazdır</span>
+        </button>
+
+        <button id="driveSyncBtn" type="button" title="Google Drive Eşitle" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+          <i data-lucide="cloud" class="w-4 h-4 text-indigo-600"></i>
+          <span class="hidden sm:inline">Eşitle</span>
+          <span id="unsyncedDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-white" title="Eşitlenmemiş değişiklikler var"></span>
+        </button>
+
+        <button id="quickAddBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Deneme Ekle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sekme Gezinme Çubuğu -->
+    <nav class="max-w-5xl mx-auto px-3 sm:px-4 pb-2.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar" aria-label="Ana Menü">
+      <button type="button" data-tab="dashboard" class="nav-tab tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Özet &amp; Grafik</span>
+      </button>
+      <button type="button" data-tab="entry" class="nav-tab tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
+        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+        <span>Deneme Gir</span>
+      </button>
+      <button type="button" data-tab="history" class="nav-tab tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
+        <i data-lucide="history" class="w-4 h-4"></i>
+        <span>Geçmiş &amp; Arşiv</span>
+        <span id="historyCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] bg-slate-200 text-slate-700 font-bold">0</span>
+      </button>
+      <button type="button" data-tab="plan" class="nav-tab tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
+        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+        <span>Tekrar Planı</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-tab tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
+        <i data-lucide="target" class="w-4 h-4"></i>
+        <span>Hedefler &amp; Yedek</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Depolama / Oturum Uyarı Şeridi -->
+  <div id="storageAlertBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-800">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <span id="storageAlertText">Tarayıcı yerel depolaması kısıtlı veya dolu. Verilerinizi kaybetmemek için JSON yedek alın.</span>
+      <button type="button" id="storageAlertClose" class="font-bold hover:underline">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Ana İçerik -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-5">
+
+    <!-- SEKME 1: ÖZET & GRAFİK -->
+    <section id="view-dashboard" class="space-y-5">
+      <!-- Özet KPI Kartları -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-break-inside">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Son TYT Neti</span>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">/ 120</span>
+          </div>
+          <div id="kpiLastTyt" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">—</div>
+          <div id="kpiLastTytSub" class="mt-1 text-xs text-slate-500">Henüz kayıt yok</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-break-inside">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Son AYT Sayısal</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">/ 80</span>
+          </div>
+          <div id="kpiLastAyt" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">—</div>
+          <div id="kpiLastAytSub" class="mt-1 text-xs text-slate-500">Henüz kayıt yok</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-break-inside">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>TYT Ortalama</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-blue-500"></i>
+          </div>
+          <div id="kpiAvgTyt" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">—</div>
+          <div id="kpiAvgTytSub" class="mt-1 text-xs text-slate-500">Hedef: —</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-break-inside">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>AYT Ortalama</span>
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <div id="kpiAvgAyt" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">—</div>
+          <div id="kpiAvgAytSub" class="mt-1 text-xs text-slate-500">Hedef: —</div>
+        </div>
+      </div>
+
+      <!-- Net Gelişim Grafiği -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm print-break-inside">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Net Gelişim Grafiği</h2>
+            <p class="text-xs text-slate-500">Zaman içindeki TYT ve AYT Sayısal net değişiminiz</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 no-print">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+              <label for="quickTargetTyt" class="text-[11px] font-semibold text-blue-700">TYT Hedef:</label>
+              <input id="quickTargetTyt" type="number" step="0.5" min="0" max="120" class="w-12 text-center text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg py-0.5 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <label for="quickTargetAyt" class="text-[11px] font-semibold text-emerald-700 ml-1">AYT Hedef:</label>
+              <input id="quickTargetAyt" type="number" step="0.5" min="0" max="80" class="w-12 text-center text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg py-0.5 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            </div>
+
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button type="button" data-chart-mode="total" class="chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Genel Netler</button>
+              <button type="button" data-chart-mode="tyt_subjects" class="chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">TYT Dersleri</button>
+              <button type="button" data-chart-mode="ayt_subjects" class="chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">AYT Dersleri</button>
+            </div>
+          </div>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="netChart"></canvas>
+        </div>
+        <div id="chartEmptyState" class="hidden py-10 text-center text-sm text-slate-500">
+          Grafiği görmek için en az bir TYT veya AYT denemesi ekleyin.
+        </div>
+      </div>
+
+      <!-- Ders Bazlı Performans Kartları -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm print-break-inside">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              TYT Ders Bazlı Son &amp; Ortalama Netler
+            </h3>
+            <span class="text-xs text-slate-400">120 Soru</span>
+          </div>
+          <div id="tytBreakdownList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm print-break-inside">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              AYT Sayısal Ders Bazlı Son &amp; Ortalama Netler
+            </h3>
+            <span class="text-xs text-slate-400">80 Soru</span>
+          </div>
+          <div id="aytBreakdownList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Hızlı Çalışma Notu (IME Uyumlu + Manuel Kaydet) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3 no-print">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Haftalık Çalışma &amp; Strateji Notu</h3>
+            <p class="text-xs text-slate-500">Mobil klavye uyumlu anlık kayıt; isterseniz sağdan manuel kaydedebilirsiniz.</p>
+          </div>
+          <button type="button" id="saveScratchpadBtn" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition shrink-0">
+            <span id="scratchpadSaveLabel">Kaydet</span>
+          </button>
+        </div>
+        <textarea id="scratchpadInput" rows="2" placeholder="Örn: Bu hafta TYT Fen denemeleri + AYT Türev soru çözümü ağırlıklı gidilecek..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+    </section>
+
+    <!-- SEKME 2: YENİ DENEME GİR -->
+    <section id="view-entry" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Yeni Deneme Kaydı</h2>
+            <p class="text-xs text-slate-500">Doğru ve yanlışları girin; boş ve net (D − Y/4) otomatik hesaplanır.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <button type="button" id="typeBtnTyt" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition">TYT (120)</button>
+            <button type="button" id="typeBtnAyt" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">AYT Sayısal (80)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="examTitle" class="block text-xs font-semibold text-slate-700 mb-1">Deneme Adı / Yayın *</label>
+            <input id="examTitle" type="text" placeholder="Örn: 3D Türkiye Geneli - 4" class="ime-safe-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="examDate" class="block text-xs font-semibold text-slate-700 mb-1">Tarih *</label>
+            <input id="examDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="hidden sm:grid grid-cols-12 gap-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div class="col-span-4">Ders (Soru)</div>
+            <div class="col-span-3 text-center">Doğru</div>
+            <div class="col-span-3 text-center">Yanlış</div>
+            <div class="col-span-1 text-center">Boş</div>
+            <div class="col-span-1 text-right">Net</div>
+          </div>
+          <div id="subjectInputsContainer" class="space-y-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+          <div>
+            <label for="examDuration" class="block text-xs font-semibold text-slate-700 mb-1">Süre (dk)</label>
+            <input id="examDuration" type="number" min="0" max="300" placeholder="165" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="examNote" class="block text-xs font-semibold text-slate-700 mb-1">Eksik Konular / Sınav Notu</label>
+            <input id="examNote" type="text" placeholder="Örn: Paragrafta süre uzadı, AYT Fizik tork sorularına tekrar bakılacak" class="ime-safe-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-5 flex-wrap">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Toplam Net</div>
+              <div id="liveTotalNet" class="text-2xl font-extrabold text-indigo-300">0.00</div>
+            </div>
+            <div class="h-8 w-px bg-slate-700 hidden sm:block"></div>
+            <div class="flex items-center gap-4 text-xs sm:text-sm">
+              <span class="text-emerald-300 font-semibold">Doğru: <strong id="liveTotalD">0</strong></span>
+              <span class="text-rose-300 font-semibold">Yanlış: <strong id="liveTotalY">0</strong></span>
+              <span class="text-slate-300 font-semibold">Boş: <strong id="liveTotalB">120</strong></span>
+            </div>
+          </div>
+
+          <button type="button" id="saveExamBtn" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-bold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Denemeyi Kaydet</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: DENEME GEÇMİŞİ & ARŞİV (KART İÇİ DÜZENLEME + 2 KADEMELİ SİLME) -->
+    <section id="view-history" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button type="button" data-filter="ALL" class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Tümü</button>
+            <button type="button" data-filter="TYT" class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">TYT</button>
+            <button type="button" data-filter="AYT" class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">AYT</button>
+            <button type="button" data-filter="ARCHIVE" class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Arşiv (<span id="archiveCountInline">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="relative w-full sm:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="historySearch" type="text" placeholder="Deneme veya konu ara..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+    <!-- SEKME 4: TEKRAR PLANI (SIRALAMA + ZİNCİRLEME TARİH + ARŞİVLE / GERİ AL) -->
+    <section id="view-plan" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Sayısal Tekrar Turu (Zincirleme Plan)</h2>
+            <p id="planSummaryText" class="text-xs text-slate-500">Başlangıç tarihinden itibaren ders süreleri otomatik zincirlenir.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="planStartDate" class="text-xs font-semibold text-slate-600">Başlangıç:</label>
+            <input id="planStartDate" type="date" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="archivePlanRoundBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">Turu Arşivle</button>
+          </div>
+        </div>
+
+        <!-- Yeni Ders / Mola Ekleme -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="sm:col-span-6">
+            <label for="newPlanTitle" class="block text-[11px] font-semibold text-slate-600 mb-1">Ders / Konu veya Mola</label>
+            <input id="newPlanTitle" type="text" placeholder="Örn: AYT Fizik — Elektrik & Manyetizma" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="newPlanDays" class="block text-[11px] font-semibold text-slate-600 mb-1">Süre (Gün)</label>
+            <input id="newPlanDays" type="number" step="0.5" min="0.5" max="30" value="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-3 flex gap-1.5">
+            <button type="button" id="addPlanBlockBtn" class="flex-1 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ Ders Ekle</button>
+            <button type="button" id="addPlanBreakBtn" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition" title="1 Gün Mola Ekle">+ Mola</button>
+          </div>
+        </div>
+
+        <!-- Aktif Tekrar Zinciri -->
+        <div id="planListContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Arşivlenmiş Tekrar Turları -->
+      <div id="archivedRoundsCard" class="hidden bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Arşivlenmiş Tekrar Turları</h3>
+        <div id="archivedRoundsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 5: HEDEFLER, DRIVE EŞİTLEME & SIFIRLAMA -->
+    <section id="view-settings" class="hidden space-y-5">
+      <!-- Net Hedefleri -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Net Hedefleri</h2>
+          <p class="text-xs text-slate-500">Grafik ve özet kartlarında gösterilecek hedef netlerinizi belirleyin.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="targetTytInput" class="block text-xs font-semibold text-slate-700 mb-1">TYT Hedef Net (Maks. 120)</label>
+            <input id="targetTytInput" type="number" step="0.5" min="0" max="120" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="targetAytInput" class="block text-xs font-semibold text-slate-700 mb-1">AYT Sayısal Hedef Net (Maks. 80)</label>
+            <input id="targetAytInput" type="number" step="0.5" min="0" max="80" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <button type="button" id="saveTargetsBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Hedefleri Güncelle</button>
+      </div>
+
+      <!-- Google Drive Akıllı Eşitleme (drive.file) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Google Drive Akıllı Eşitleme (drive.file)</h2>
+            <p class="text-xs text-slate-500">Kendi OAuth Client ID'niz ile Drive'da klasör oluşturup cihazlar arası otomatik eşitleme yapabilirsiniz (oturum ~55 dk önbellekte tutulur).</p>
+          </div>
+          <span id="driveStatusBadge" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 text-slate-600 self-start">Bağlı değil</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div class="sm:col-span-2">
+            <label for="driveClientIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Google OAuth Client ID</label>
+            <input id="driveClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="button" id="saveDriveConfigBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">Client ID Kaydet</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="driveSmartSyncBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Akıllı Eşitle</span>
+          </button>
+          <button type="button" id="drivePullBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>Drive'dan Al</span>
+          </button>
+          <button type="button" id="driveLogoutBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            <span>Oturumu Sıfırla</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- JSON & CSV Yedekleme -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Dosya ve Pano Yedekleme</h2>
+            <p class="text-xs text-slate-500">Tüm veriler (denemeler, arşiv, tekrar planı, hedefler) tek merkezli birleştirme ile korunur.</p>
+          </div>
+          <span id="backupMetaBadge" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-lg self-start">Henüz yedek alınmadı</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Detaylı CSV (Excel)</span>
+          </button>
+          <button type="button" id="exportJsonBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Yedek İndir (JSON)</span>
+          </button>
+          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Yedek Yükle (JSON)</span>
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="copyBackupBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+            <span>Panoya Kopyala</span>
+          </button>
+          <button type="button" id="pasteBackupBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+            <span>Metinden Yükle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seçici Sıfırlama -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-rose-200/80 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Seçici Sıfırlama Seçenekleri</h2>
+          <p class="text-xs text-slate-500">İki kademeli güvenli temizleme: çalışma verilerini sıfırlarken hedeflerinizi ve Drive Client ID'nizi koruyabilirsiniz.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="resetSampleBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Örnek Verileri Yükle</span>
+          </button>
+          <button type="button" id="clearStudyBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+            <span>Çalışma Verilerini Temizle</span>
+          </button>
+          <button type="button" id="clearAllBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Tüm Verileri Temizle</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Durum Çubuğu (Ortam Modu + Sürüm + Son Kayıt) -->
+  <footer class="border-t border-slate-200 bg-white/80 py-3 px-4 mt-4">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-500">
+      <span id="storageStatusText">Kalıcı yerel kayıt kontrol ediliyor...</span>
+      <span id="lastSavedText">Sürüm v2 · Henüz değişiklik yapılmadı</span>
+    </div>
+  </footer>
+
+  <!-- Sayfa İçi Onay Penceresi -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Emin misiniz?</h3>
+      <p id="confirmModalText" class="text-sm text-slate-600"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="confirmModalCancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Vazgeç</button>
+        <button type="button" id="confirmModalAlt" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Birleştir</button>
+        <button type="button" id="confirmModalOk" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metinden JSON Yükleme Modalı -->
+  <div id="pasteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">JSON Yedeği Yapıştır</h3>
+      <p class="text-xs text-slate-500">Panoya kopyaladığınız JSON yedek metnini aşağıya yapıştırın.</p>
+      <textarea id="pasteJsonTextarea" rows="6" placeholder='{"targets": ..., "exams": [...]}' class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="pasteModalCancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">İptal</button>
+        <button type="button" id="pasteModalApply" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Yedeği İçe Aktar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg flex items-center gap-3">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndoBtn" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-xs font-bold text-white transition">Geri Al</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'yks_mf_net_tracker_v2';
+    const LEGACY_KEYS = ['yks_mf_net_tracker_v1'];
+    const DRIVE_TOKEN_KEY = 'yks_mf_drive_token_v1';
+    const DRIVE_FOLDER_NAME = 'YKS Sayısal Net Takip Yedekleri';
+    const DRIVE_FILE_NAME = 'yks_sayisal_yedek.json';
+    const DEFAULT_TARGETS = { tyt: 95, ayt: 65 };
+
+    const SUBJECTS = {
+      TYT: [
+        { key: 'turkce', label: 'Türkçe', max: 40, color: '#2563eb' },
+        { key: 'sosyal', label: 'Sosyal Bilimler', max: 20, color: '#f59e0b' },
+        { key: 'matematik', label: 'Temel Matematik', max: 40, color: '#4f46e5' },
+        { key: 'fen', label: 'Fen Bilimleri', max: 20, color: '#10b981' }
+      ],
+      AYT: [
+        { key: 'matematik', label: 'AYT Matematik', max: 40, color: '#4f46e5' },
+        { key: 'fizik', label: 'AYT Fizik', max: 14, color: '#0ea5e9' },
+        { key: 'kimya', label: 'AYT Kimya', max: 13, color: '#8b5cf6' },
+        { key: 'biyoloji', label: 'AYT Biyoloji', max: 13, color: '#10b981' }
+      ]
+    };
+
+    const SAMPLE_EXAMS = [
+      {
+        id: 'sample-tyt-1', isSample: true, type: 'TYT', title: 'Bilgi Sarmal TYT - 1', date: '2026-09-20', duration: 165,
+        note: 'Paragrafta süre kontrolü geliştirilmeli',
+        subjects: { turkce: { d: 29, y: 7 }, sosyal: { d: 14, y: 4 }, matematik: { d: 24, y: 6 }, fen: { d: 13, y: 3 } }
+      },
+      {
+        id: 'sample-ayt-1', isSample: true, type: 'AYT', title: '345 AYT Sayısal - 1', date: '2026-10-04', duration: 170,
+        note: 'Trigonometri ve Elektrik alan tekrar edilecek',
+        subjects: { matematik: { d: 22, y: 5 }, fizik: { d: 8, y: 3 }, kimya: { d: 9, y: 2 }, biyoloji: { d: 8, y: 3 } }
+      },
+      {
+        id: 'sample-tyt-2', isSample: true, type: 'TYT', title: 'Özdebir Türkiye Geneli TYT - 1', date: '2026-10-18', duration: 165,
+        note: 'TYT Problemlerde hız arttı',
+        subjects: { turkce: { d: 31, y: 5 }, sosyal: { d: 15, y: 3 }, matematik: { d: 28, y: 4 }, fen: { d: 15, y: 3 } }
+      },
+      {
+        id: 'sample-ayt-2', isSample: true, type: 'AYT', title: '3D AYT Sayısal - 2', date: '2026-11-01', duration: 175,
+        note: 'Organik kimya başlangıç soruları iyi',
+        subjects: { matematik: { d: 26, y: 4 }, fizik: { d: 10, y: 2 }, kimya: { d: 10, y: 2 }, biyoloji: { d: 10, y: 2 } }
+      },
+      {
+        id: 'sample-tyt-3', isSample: true, type: 'TYT', title: '3D Türkiye Geneli TYT - 2', date: '2026-11-15', duration: 160,
+        note: 'Dil bilgisi noktalama işaretlerine bakılacak',
+        subjects: { turkce: { d: 33, y: 4 }, sosyal: { d: 16, y: 2 }, matematik: { d: 31, y: 4 }, fen: { d: 16, y: 2 } }
+      },
+      {
+        id: 'sample-ayt-3', isSample: true, type: 'AYT', title: 'Özdebir AYT Sayısal - 2', date: '2026-11-29', duration: 180,
+        note: 'Türev uygulamaları ve çembersel hareket sağlamlaştı',
+        subjects: { matematik: { d: 30, y: 3 }, fizik: { d: 11, y: 2 }, kimya: { d: 11, y: 1 }, biyoloji: { d: 11, y: 2 } }
+      }
+    ];
+
+    const DEFAULT_PLAN = [
+      { id: 'plan-1', title: 'TYT Matematik — Problemler & Fonksiyon', days: 2.5, isBreak: false },
+      { id: 'plan-2', title: 'AYT Fizik — Kuvvet, Hareket & Elektrik', days: 2, isBreak: false },
+      { id: 'plan-3', title: 'Dinlenme / Deneme Telafi Günü', days: 1, isBreak: true },
+      { id: 'plan-4', title: 'AYT Kimya — Denge & Organik Kimya', days: 2, isBreak: false },
+      { id: 'plan-5', title: 'AYT Biyoloji — Sistemler & Genden Proteine', days: 2, isBreak: false }
+    ];
+
+    let state = {
+      version: 2,
+      activeTab: 'dashboard',
+      chartMode: 'total',
+      historyFilter: 'ALL',
+      historySearch: '',
+      entryType: 'TYT',
+      inlineEditingId: null,
+      confirmDeleteId: null,
+      formDirty: false,
+      hasUnsyncedChanges: false,
+      lastUpdated: null,
+      lastBackupAt: null,
+      lastSavedAt: null,
+      storagePersistent: false,
+      scratchpad: '',
+      driveConfig: { clientId: '' },
+      targets: { ...DEFAULT_TARGETS },
+      exams: [],
+      archivedExams: [],
+      planStartDate: new Date().toISOString().slice(0, 10),
+      planItems: [],
+      archivedRounds: []
+    };
+
+    let chartInstance = null;
+    let pendingModalAction = null;
+    let pendingModalAltAction = null;
+    let lastDeletedExam = null;
+    let toastTimer = null;
+    let autoSyncTimer = null;
+    let gsiLoadingPromise = null;
+
+    function calcNet(d, y) {
+      return Math.round(((Number(d) || 0) - ((Number(y) || 0) / 4)) * 100) / 100;
+    }
+
+    function examTotalNet(exam) {
+      const defs = SUBJECTS[exam.type] || [];
+      return Math.round(defs.reduce((sum, s) => {
+        const sub = (exam.subjects && exam.subjects[s.key]) || { d: 0, y: 0 };
+        return sum + calcNet(sub.d, sub.y);
+      }, 0) * 100) / 100;
+    }
+
+    function formatNet(n) { return Number(n).toFixed(2); }
+
+    function formatDateTr(dateStr) {
+      if (!dateStr) return '—';
+      const parts = dateStr.split('-');
+      return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dateStr;
+    }
+
+    function addDaysToDate(dateStr, daysFloat) {
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      const wholeDays = Math.max(0, Math.ceil(daysFloat) - 1);
+      d.setDate(d.getDate() + wholeDays);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function nextDayDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      d.setDate(d.getDate() + 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function hasRealStudyData(targetState = state) {
+      const realExams = (targetState.exams || []).some(e => !e.isSample);
+      const realArchived = (targetState.archivedExams || []).length > 0;
+      const realRounds = (targetState.archivedRounds || []).length > 0;
+      const realNote = (targetState.scratchpad || '').trim().length > 0;
+      return realExams || realArchived || realRounds || realNote;
+    }
+
+    function detectEnvironmentMode() {
+      const host = window.location.hostname || '';
+      const proto = window.location.protocol || '';
+      if (proto === 'about:' || proto === 'blob:' || !host) {
+        return { persistent: false, label: 'Geçici önizleme penceresi' };
+      }
+      return { persistent: true, label: `Kalıcı alan adı (${host})` };
+    }
+
+    // Tek Merkezli Birleştirme (LocalStorage Migration, JSON Import, Drive Pull, Smart Sync)
+    function mergeStateFromBackup(incoming, mode = 'replace') {
+      if (!incoming || typeof incoming !== 'object') return;
+      const preservedDriveConfig = { ...state.driveConfig };
+
+      if (mode === 'merge') {
+        const existingIds = new Set(state.exams.map(e => e.id));
+        let added = 0;
+        if (Array.isArray(incoming.exams)) {
+          for (const item of incoming.exams) {
+            if (item && item.id && !existingIds.has(item.id)) {
+              state.exams.push(item);
+              added++;
+            }
+          }
+        }
+        if (Array.isArray(incoming.archivedExams)) {
+          const archIds = new Set(state.archivedExams.map(e => e.id));
+          for (const item of incoming.archivedExams) {
+            if (item && item.id && !archIds.has(item.id)) state.archivedExams.push(item);
+          }
+        }
+        if (Array.isArray(incoming.archivedRounds)) {
+          const rIds = new Set(state.archivedRounds.map(r => r.id));
+          for (const r of incoming.archivedRounds) {
+            if (r && r.id && !rIds.has(r.id)) state.archivedRounds.push(r);
+          }
+        }
+        if (incoming.targets) state.targets = { ...DEFAULT_TARGETS, ...incoming.targets };
+        if (incoming.scratchpad && !state.scratchpad) state.scratchpad = incoming.scratchpad;
+        showToast(`${added} yeni deneme birleştirildi.`);
+      } else {
+        if (Array.isArray(incoming.exams)) state.exams = incoming.exams;
+        if (Array.isArray(incoming.archivedExams)) state.archivedExams = incoming.archivedExams;
+        if (incoming.targets) state.targets = { ...DEFAULT_TARGETS, ...incoming.targets };
+        if (typeof incoming.scratchpad === 'string') state.scratchpad = incoming.scratchpad;
+        if (incoming.planStartDate) state.planStartDate = incoming.planStartDate;
+        if (Array.isArray(incoming.planItems)) state.planItems = incoming.planItems;
+        if (Array.isArray(incoming.archivedRounds)) state.archivedRounds = incoming.archivedRounds;
+        if (incoming.lastUpdated) state.lastUpdated = incoming.lastUpdated;
+      }
+
+      // Cihazdaki kimlik / Client ID bilgisini koru
+      state.driveConfig = preservedDriveConfig.clientId
+        ? preservedDriveConfig
+        : (incoming.driveConfig || { clientId: '' });
+    }
+
+    function loadState() {
+      let loadedRaw = null;
+      try {
+        loadedRaw = localStorage.getItem(STORAGE_KEY);
+        if (!loadedRaw) {
+          for (const oldKey of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(oldKey);
+            if (legacy) {
+              loadedRaw = legacy;
+              break;
+            }
+          }
+        }
+        state.storagePersistent = true;
+      } catch (e) {
+        state.storagePersistent = false;
+      }
+
+      if (loadedRaw) {
+        try {
+          const parsed = JSON.parse(loadedRaw);
+          mergeStateFromBackup(parsed, 'replace');
+          if (!state.planItems.length) state.planItems = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+          updateStorageFooter();
+          return;
+        } catch (e) { /* bozuk JSON durumunda varsayılana geç */ }
+      }
+
+      state.exams = JSON.parse(JSON.stringify(SAMPLE_EXAMS));
+      state.planItems = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+      updateStorageFooter();
+    }
+
+    function saveState(markUnsynced = true) {
+      state.lastUpdated = new Date().toISOString();
+      state.lastSavedAt = nowTimeStr();
+      if (markUnsynced) {
+        state.hasUnsyncedChanges = true;
+        updateUnsyncedIndicator();
+        scheduleAutoSync();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: state.version,
+          lastUpdated: state.lastUpdated,
+          lastSavedAt: state.lastSavedAt,
+          lastBackupAt: state.lastBackupAt,
+          targets: state.targets,
+          scratchpad: state.scratchpad,
+          driveConfig: state.driveConfig,
+          exams: state.exams,
+          archivedExams: state.archivedExams,
+          planStartDate: state.planStartDate,
+          planItems: state.planItems,
+          archivedRounds: state.archivedRounds
+        }));
+        state.storagePersistent = true;
+      } catch (e) {
+        state.storagePersistent = false;
+        const banner = document.getElementById('storageAlertBanner');
+        document.getElementById('storageAlertText').textContent = 'Tarayıcı depolaması kısıtlı veya dolu! Değişiklikler geçici bellekte tutuluyor; lütfen JSON Yedek İndir kullanın.';
+        banner.classList.remove('hidden');
+      }
+      updateStorageFooter();
+    }
+
+    function updateUnsyncedIndicator() {
+      const dot = document.getElementById('unsyncedDot');
+      if (dot) dot.classList.toggle('hidden', !state.hasUnsyncedChanges);
+    }
+
+    function updateStorageFooter() {
+      const env = detectEnvironmentMode();
+      let sizeKb = '0.0';
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        sizeKb = (new Blob([raw]).size / 1024).toFixed(1);
+      } catch (e) { /* ignore */ }
+
+      const statusEl = document.getElementById('storageStatusText');
+      const savedEl = document.getElementById('lastSavedText');
+      statusEl.textContent = state.storagePersistent
+        ? `Kalıcı yerel kayıt aktif (~${sizeKb} KB) · ${env.label}`
+        : `Geçici önizleme modu · ${env.label}`;
+      savedEl.textContent = `Sürüm v${state.version} · ${state.lastSavedAt ? `Son kayıt: ${state.lastSavedAt}` : 'Hazır'}${state.lastBackupAt ? ` · Son yedek: ${state.lastBackupAt}` : ''}`;
+
+      const badge = document.getElementById('backupMetaBadge');
+      if (badge) badge.textContent = state.lastBackupAt ? `Son yedek: ${state.lastBackupAt}` : 'Henüz yedek alınmadı';
+    }
+
+    function showToast(msg, enableUndo = false) {
+      const el = document.getElementById('toast');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMsg').textContent = msg;
+      undoBtn.classList.toggle('hidden', !enableUndo);
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        undoBtn.classList.add('hidden');
+      }, enableUndo ? 5500 : 3000);
+    }
+
+    function openConfirmModal(title, text, onConfirm, altLabel = null, onAlt = null) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalText').textContent = text;
+      pendingModalAction = onConfirm;
+      pendingModalAltAction = onAlt;
+      const altBtn = document.getElementById('confirmModalAlt');
+      if (altLabel && onAlt) {
+        altBtn.textContent = altLabel;
+        altBtn.classList.remove('hidden');
+      } else {
+        altBtn.classList.add('hidden');
+      }
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingModalAction = null;
+      pendingModalAltAction = null;
+    }
+
+    // Sekme ve Önizleme Yenileme (applyTabAndRender)
+    function applyTabAndRender(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('tab-active', isActive);
+        btn.classList.toggle('tab-inactive', !isActive);
+      });
+      ['dashboard', 'entry', 'history', 'plan', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
+      });
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'plan') renderPlan();
+      if (tabName === 'settings') renderSettings();
+      updateHistoryBadge();
+    }
+
+    function sortedExams(typeFilter) {
+      return state.exams
+        .filter(e => !typeFilter || e.type === typeFilter)
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderDashboard() {
+      const tyts = sortedExams('TYT');
+      const ayts = sortedExams('AYT');
+
+      document.getElementById('quickTargetTyt').value = state.targets.tyt;
+      document.getElementById('quickTargetAyt').value = state.targets.ayt;
+      document.getElementById('scratchpadInput').value = state.scratchpad || '';
+
+      const lastTyt = tyts[tyts.length - 1];
+      const lastAyt = ayts[ayts.length - 1];
+
+      const kpiLastTyt = document.getElementById('kpiLastTyt');
+      const kpiLastTytSub = document.getElementById('kpiLastTytSub');
+      if (lastTyt) {
+        const net = examTotalNet(lastTyt);
+        const diff = net - state.targets.tyt;
+        kpiLastTyt.textContent = formatNet(net);
+        kpiLastTytSub.textContent = `${lastTyt.title} (${diff >= 0 ? '+' : ''}${formatNet(diff)} hedef)`;
+        kpiLastTytSub.className = `mt-1 text-xs font-medium ${diff >= 0 ? 'text-emerald-600' : 'text-slate-500'}`;
+      } else {
+        kpiLastTyt.textContent = '—';
+        kpiLastTytSub.textContent = 'Henüz TYT kaydı yok';
+        kpiLastTytSub.className = 'mt-1 text-xs text-slate-500';
+      }
+
+      const kpiLastAyt = document.getElementById('kpiLastAyt');
+      const kpiLastAytSub = document.getElementById('kpiLastAytSub');
+      if (lastAyt) {
+        const net = examTotalNet(lastAyt);
+        const diff = net - state.targets.ayt;
+        kpiLastAyt.textContent = formatNet(net);
+        kpiLastAytSub.textContent = `${lastAyt.title} (${diff >= 0 ? '+' : ''}${formatNet(diff)} hedef)`;
+        kpiLastAytSub.className = `mt-1 text-xs font-medium ${diff >= 0 ? 'text-emerald-600' : 'text-slate-500'}`;
+      } else {
+        kpiLastAyt.textContent = '—';
+        kpiLastAytSub.textContent = 'Henüz AYT kaydı yok';
+        kpiLastAytSub.className = 'mt-1 text-xs text-slate-500';
+      }
+
+      const avgTyt = tyts.length ? tyts.reduce((acc, e) => acc + examTotalNet(e), 0) / tyts.length : null;
+      const avgAyt = ayts.length ? ayts.reduce((acc, e) => acc + examTotalNet(e), 0) / ayts.length : null;
+
+      document.getElementById('kpiAvgTyt').textContent = avgTyt !== null ? formatNet(avgTyt) : '—';
+      document.getElementById('kpiAvgTytSub').textContent = `${tyts.length} deneme · Hedef: ${formatNet(state.targets.tyt)}`;
+      document.getElementById('kpiAvgAyt').textContent = avgAyt !== null ? formatNet(avgAyt) : '—';
+      document.getElementById('kpiAvgAytSub').textContent = `${ayts.length} deneme · Hedef: ${formatNet(state.targets.ayt)}`;
+
+      renderBreakdown('TYT', tyts, 'tytBreakdownList');
+      renderBreakdown('AYT', ayts, 'aytBreakdownList');
+      renderChart();
+    }
+
+    function renderBreakdown(type, exams, containerId) {
+      const container = document.getElementById(containerId);
+      const defs = SUBJECTS[type];
+      if (!exams.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Henüz ${type} denemesi eklenmedi.</p>`;
+        return;
+      }
+      const last = exams[exams.length - 1];
+      container.innerHTML = defs.map(s => {
+        const lastSub = (last.subjects && last.subjects[s.key]) || { d: 0, y: 0 };
+        const lastNet = calcNet(lastSub.d, lastSub.y);
+        const avgNet = exams.reduce((sum, e) => {
+          const sub = (e.subjects && e.subjects[s.key]) || { d: 0, y: 0 };
+          return sum + calcNet(sub.d, sub.y);
+        }, 0) / exams.length;
+        const pct = Math.max(0, Math.min(100, (lastNet / s.max) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">${s.label} <span class="text-slate-400 font-normal">(${s.max})</span></span>
+              <span class="text-slate-600">Son: <strong class="text-slate-900">${formatNet(lastNet)}</strong> · Ort: ${formatNet(avgNet)}</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background-color:${s.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('netChart');
+      const emptyEl = document.getElementById('chartEmptyState');
+      const all = sortedExams();
+
+      if (!all.length) {
+        canvas.parentElement.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      canvas.parentElement.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      let labels = [], datasets = [], maxY = 120;
+      if (state.chartMode === 'total') {
+        labels = all.map(e => `${formatDateTr(e.date)} (${e.type})`);
+        datasets = [
+          {
+            label: 'TYT Toplam Net',
+            data: all.map(e => e.type === 'TYT' ? examTotalNet(e) : null),
+            borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            borderWidth: 2.5, pointRadius: 5, spanGaps: true, tension: 0.25
+          },
+          {
+            label: 'AYT Sayısal Net',
+            data: all.map(e => e.type === 'AYT' ? examTotalNet(e) : null),
+            borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            borderWidth: 2.5, pointRadius: 5, spanGaps: true, tension: 0.25
+          },
+          {
+            label: `TYT Hedef (${state.targets.tyt})`,
+            data: all.map(() => state.targets.tyt),
+            borderColor: 'rgba(37, 99, 235, 0.35)', borderDash: [6, 6], borderWidth: 1.5, pointRadius: 0
+          },
+          {
+            label: `AYT Hedef (${state.targets.ayt})`,
+            data: all.map(() => state.targets.ayt),
+            borderColor: 'rgba(16, 185, 129, 0.35)', borderDash: [6, 6], borderWidth: 1.5, pointRadius: 0
+          }
+        ];
+      } else if (state.chartMode === 'tyt_subjects') {
+        const tyts = sortedExams('TYT');
+        labels = tyts.map(e => formatDateTr(e.date));
+        datasets = SUBJECTS.TYT.map(s => ({
+          label: s.label,
+          data: tyts.map(e => calcNet((e.subjects[s.key] || {}).d, (e.subjects[s.key] || {}).y)),
+          borderColor: s.color, backgroundColor: s.color, borderWidth: 2, pointRadius: 4, tension: 0.25
+        }));
+        maxY = 40;
+      } else {
+        const ayts = sortedExams('AYT');
+        labels = ayts.map(e => formatDateTr(e.date));
+        datasets = SUBJECTS.AYT.map(s => ({
+          label: s.label,
+          data: ayts.map(e => calcNet((e.subjects[s.key] || {}).d, (e.subjects[s.key] || {}).y)),
+          borderColor: s.color, backgroundColor: s.color, borderWidth: 2, pointRadius: 4, tension: 0.25
+        }));
+        maxY = 40;
+      }
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } } },
+          scales: {
+            y: { beginAtZero: true, suggestedMax: maxY, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderEntryForm() {
+      const isTyt = state.entryType === 'TYT';
+      document.getElementById('typeBtnTyt').className = isTyt
+        ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition'
+        : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('typeBtnAyt').className = !isTyt
+        ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition'
+        : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+
+      if (!document.getElementById('examDate').value) {
+        document.getElementById('examDate').value = new Date().toISOString().slice(0, 10);
+      }
+
+      const defs = SUBJECTS[state.entryType];
+      document.getElementById('subjectInputsContainer').innerHTML = defs.map(s => `
+        <div class="subject-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-slate-50 border border-slate-200" data-key="${s.key}" data-max="${s.max}">
+          <div class="sm:col-span-4 flex items-center justify-between sm:block">
+            <span class="text-sm font-bold text-slate-800">${s.label}</span>
+            <span class="text-xs text-slate-500 sm:ml-1">(${s.max} Soru)</span>
+          </div>
+          <div class="sm:col-span-3 flex items-center justify-between sm:justify-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 sm:hidden">Doğru</span>
+            <div class="flex items-center gap-1">
+              <button type="button" class="step-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 font-bold text-slate-700 transition" data-field="d" data-delta="-1">−</button>
+              <input type="number" min="0" max="${s.max}" value="0" class="sub-input-d w-14 text-center py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" class="step-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 font-bold text-slate-700 transition" data-field="d" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="sm:col-span-3 flex items-center justify-between sm:justify-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 sm:hidden">Yanlış</span>
+            <div class="flex items-center gap-1">
+              <button type="button" class="step-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 font-bold text-slate-700 transition" data-field="y" data-delta="-1">−</button>
+              <input type="number" min="0" max="${s.max}" value="0" class="sub-input-y w-14 text-center py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-rose-600 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" class="step-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 font-bold text-slate-700 transition" data-field="y" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="sm:col-span-1 flex items-center justify-between sm:justify-center text-xs font-semibold text-slate-500">
+            <span class="sm:hidden">Boş:</span>
+            <span class="sub-blank">${s.max}</span>
+          </div>
+          <div class="sm:col-span-1 flex items-center justify-between sm:justify-end">
+            <span class="text-xs font-semibold text-slate-500 sm:hidden">Net:</span>
+            <span class="sub-net text-sm font-extrabold text-indigo-700">0.00</span>
+          </div>
+        </div>
+      `).join('');
+      updateLiveTotals();
+    }
+
+    function updateLiveTotals() {
+      let totD = 0, totY = 0, totB = 0, totNet = 0;
+      document.querySelectorAll('#subjectInputsContainer .subject-row').forEach(row => {
+        const max = Number(row.dataset.max);
+        const dInput = row.querySelector('.sub-input-d');
+        const yInput = row.querySelector('.sub-input-y');
+        let d = Math.max(0, Math.min(max, parseInt(dInput.value, 10) || 0));
+        let y = Math.max(0, Math.min(max - d, parseInt(yInput.value, 10) || 0));
+        dInput.value = d;
+        yInput.value = y;
+        const b = max - (d + y);
+        const net = calcNet(d, y);
+        row.querySelector('.sub-blank').textContent = b;
+        row.querySelector('.sub-net').textContent = formatNet(net);
+        totD += d; totY += y; totB += b; totNet += net;
+      });
+      document.getElementById('liveTotalD').textContent = totD;
+      document.getElementById('liveTotalY').textContent = totY;
+      document.getElementById('liveTotalB').textContent = totB;
+      document.getElementById('liveTotalNet').textContent = formatNet(totNet);
+    }
+
+    function saveNewExam() {
+      const title = document.getElementById('examTitle').value.trim();
+      const date = document.getElementById('examDate').value;
+      const duration = parseInt(document.getElementById('examDuration').value, 10) || null;
+      const note = document.getElementById('examNote').value.trim();
+      if (!title) { showToast('Lütfen deneme adını girin.'); document.getElementById('examTitle').focus(); return; }
+      if (!date) { showToast('Lütfen deneme tarihini seçin.'); return; }
+
+      const subjects = {};
+      document.querySelectorAll('#subjectInputsContainer .subject-row').forEach(row => {
+        subjects[row.dataset.key] = {
+          d: parseInt(row.querySelector('.sub-input-d').value, 10) || 0,
+          y: parseInt(row.querySelector('.sub-input-y').value, 10) || 0
+        };
+      });
+
+      state.exams.push({ id: 'exam-' + Date.now(), isSample: false, type: state.entryType, title, date, duration, note, subjects });
+      state.formDirty = false;
+      saveState();
+      document.getElementById('examTitle').value = '';
+      document.getElementById('examDuration').value = '';
+      document.getElementById('examNote').value = '';
+      renderEntryForm();
+      showToast('Deneme kaydedildi.');
+      applyTabAndRender('dashboard');
+    }
+
+    // Geçmiş & Arşiv (Kart İçi Düzenleme + 2 Kademeli Silme + Arşivleme)
+    function renderHistory() {
+      document.getElementById('archiveCountInline').textContent = state.archivedExams.length;
+      const q = state.historySearch.trim().toLowerCase();
+      const isArchive = state.historyFilter === 'ARCHIVE';
+      const sourceList = isArchive
+        ? state.archivedExams.slice().reverse()
+        : sortedExams(state.historyFilter === 'ALL' ? null : state.historyFilter).reverse();
+
+      const list = sourceList.filter(e => !q || e.title.toLowerCase().includes(q) || (e.note || '').toLowerCase().includes(q));
+      const container = document.getElementById('historyList');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">${isArchive ? 'Arşivlenmiş deneme yok.' : 'Kayıtlı deneme bulunamadı.'}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(exam => {
+        const net = examTotalNet(exam);
+        const defs = SUBJECTS[exam.type];
+        const badgeCls = exam.type === 'TYT' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+        // Kart içi düzenleme modu
+        if (!isArchive && state.inlineEditingId === exam.id) {
+          const subjectInputs = defs.map(s => {
+            const sub = (exam.subjects && exam.subjects[s.key]) || { d: 0, y: 0 };
+            return `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                <span class="font-semibold text-slate-700">${s.label} (${s.max})</span>
+                <div class="flex items-center gap-1.5">
+                  <label class="text-emerald-700 font-bold">D</label>
+                  <input type="number" min="0" max="${s.max}" value="${sub.d}" data-sub="${s.key}" data-field="d" class="inline-sub-input w-12 text-center py-1 rounded-lg border border-slate-300 bg-white font-bold" />
+                  <label class="text-rose-600 font-bold ml-1">Y</label>
+                  <input type="number" min="0" max="${s.max}" value="${sub.y}" data-sub="${s.key}" data-field="y" class="inline-sub-input w-12 text-center py-1 rounded-lg border border-slate-300 bg-white font-bold" />
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="inline-edit-card bg-white rounded-2xl p-4 border-2 border-indigo-500 shadow-md space-y-3" data-id="${exam.id}">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input type="text" value="${exam.title.replace(/"/g, '&quot;')}" class="inline-edit-title sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+                <input type="date" value="${exam.date}" class="inline-edit-date px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${subjectInputs}</div>
+              <input type="text" value="${(exam.note || '').replace(/"/g, '&quot;')}" placeholder="Eksik konu notu..." class="inline-edit-note w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" class="inline-cancel-btn px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">İptal</button>
+                <button type="button" class="inline-save-btn px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Kaydet</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const pills = defs.map(s => {
+          const sub = (exam.subjects && exam.subjects[s.key]) || { d: 0, y: 0 };
+          return `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-slate-700">${s.label}: <strong class="text-slate-900">${formatNet(calcNet(sub.d, sub.y))}</strong> <span class="text-slate-400">(${sub.d}D ${sub.y}Y)</span></span>`;
+        }).join('');
+
+        // Kart içi 2 kademeli silme onayı
+        const deleteControl = state.confirmDeleteId === exam.id
+          ? `<div class="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl">
+               <span class="text-xs font-semibold text-rose-700">Emin misin?</span>
+               <button type="button" class="confirm-del-yes px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold" data-id="${exam.id}">Evet</button>
+               <button type="button" class="confirm-del-no px-2 py-0.5 rounded-lg bg-white text-slate-600 text-xs font-semibold border border-slate-200">Vazgeç</button>
+             </div>`
+          : `<button type="button" class="ask-del-btn p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 transition" data-id="${exam.id}" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+
+        const actions = isArchive
+          ? `<button type="button" class="restore-arch-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition" data-id="${exam.id}"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Geri Al</button>`
+          : `<button type="button" class="dup-exam-btn p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" data-id="${exam.id}" title="Kopyala"><i data-lucide="copy" class="w-4 h-4"></i></button>
+             <button type="button" class="inline-edit-btn p-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 transition" data-id="${exam.id}" title="Kart İçi Düzenle"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+             <button type="button" class="archive-exam-btn p-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 transition" data-id="${exam.id}" title="Arşivle"><i data-lucide="archive" class="w-4 h-4"></i></button>
+             ${deleteControl}`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeCls}">${exam.type}</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${exam.title}</h3>
+                <span class="text-xs text-slate-400">${formatDateTr(exam.date)}${exam.duration ? ` · ${exam.duration} dk` : ''}</span>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-auto flex-wrap">
+                <div class="text-right mr-2">
+                  <span class="text-xs text-slate-400 block">Toplam Net</span>
+                  <span class="text-lg font-extrabold text-indigo-700">${formatNet(net)}</span>
+                </div>
+                ${actions}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${pills}</div>
+            ${exam.note ? `<p class="text-xs text-slate-600 bg-amber-50/70 border border-amber-200/70 rounded-xl px-3 py-2"><strong>Not:</strong> ${exam.note}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Tekrar Planı (Sıralama ↑/↓ + Zincirleme Tarih + Arşivleme roundSnapshot)
+    function renderPlan() {
+      document.getElementById('planStartDate').value = state.planStartDate;
+      let cursorDate = state.planStartDate;
+      let totalDays = 0;
+
+      const listEl = document.getElementById('planListContainer');
+      if (!state.planItems.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Henüz tekrar bloğu yok. Yukarıdan ders veya mola ekleyin.</p>`;
+        document.getElementById('planSummaryText').textContent = 'Plan boş';
+      } else {
+        listEl.innerHTML = state.planItems.map((item, idx) => {
+          const start = cursorDate;
+          const end = addDaysToDate(start, item.days);
+          cursorDate = nextDayDate(end);
+          totalDays += Number(item.days) || 0;
+          const rowCls = item.isBreak ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200';
+          return `
+            <div class="plan-row flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${rowCls}" data-idx="${idx}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold flex items-center justify-center text-slate-600 shrink-0">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-800 truncate">${item.title}</div>
+                  <div class="text-[11px] text-slate-500">${formatDateTr(start)} → ${formatDateTr(end)} · <strong>${item.days} gün</strong></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 self-end sm:self-auto">
+                <button type="button" class="plan-move-up px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold" data-idx="${idx}" title="Yukarı">↑</button>
+                <button type="button" class="plan-move-down px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold" data-idx="${idx}" title="Aşağı">↓</button>
+                <button type="button" class="plan-delta px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 text-xs font-bold text-rose-600" data-idx="${idx}" data-delta="-0.5">-0.5g</button>
+                <button type="button" class="plan-delta px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 text-xs font-bold text-emerald-700" data-idx="${idx}" data-delta="0.5">+0.5g</button>
+                <button type="button" class="plan-delta px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 text-xs font-bold text-emerald-700" data-idx="${idx}" data-delta="1">+1g</button>
+                <button type="button" class="plan-del px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 text-xs font-bold text-slate-500 hover:text-rose-700" data-idx="${idx}" title="Kaldır">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const lastEnd = addDaysToDate(state.planStartDate, totalDays);
+        document.getElementById('planSummaryText').textContent = `${formatDateTr(state.planStartDate)} → ${formatDateTr(lastEnd)} (Toplam ${totalDays} gün · ${state.planItems.length} blok)`;
+      }
+
+      const archCard = document.getElementById('archivedRoundsCard');
+      const archList = document.getElementById('archivedRoundsList');
+      archCard.classList.toggle('hidden', state.archivedRounds.length === 0);
+      archList.innerHTML = state.archivedRounds.slice().reverse().map(r => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="text-sm font-bold text-slate-800">${r.title}</div>
+            <div class="text-xs text-slate-500">${formatDateTr(r.startDate)} → ${formatDateTr(r.endDate)} · ${r.items.length} blok (${r.totalDays} gün)</div>
+          </div>
+          <button type="button" class="restore-round-btn px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold" data-id="${r.id}">Geri Al</button>
+        </div>
+      `).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('targetTytInput').value = state.targets.tyt;
+      document.getElementById('targetAytInput').value = state.targets.ayt;
+      document.getElementById('driveClientIdInput').value = state.driveConfig.clientId || '';
+      updateDriveStatusBadge();
+      updateStorageFooter();
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('historyCountBadge').textContent = state.exams.length;
+    }
+
+    // Google Drive Akıllı Eşitleme (drive.file + sessionStorage ~55 dk önbellek + Boş Cihaz Koruması)
+    function getCachedDriveToken() {
+      try {
+        const raw = sessionStorage.getItem(DRIVE_TOKEN_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (obj.token && obj.expiresAt && Date.now() < obj.expiresAt) return obj.token;
+        sessionStorage.removeItem(DRIVE_TOKEN_KEY);
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
+    function setCachedDriveToken(token, expiresInSec = 3300) {
+      try {
+        sessionStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
+          token,
+          expiresAt: Date.now() + Math.min(expiresInSec, 3300) * 1000
+        }));
+      } catch (e) { /* ignore */ }
+      updateDriveStatusBadge();
+    }
+
+    function clearCachedDriveToken() {
+      try { sessionStorage.removeItem(DRIVE_TOKEN_KEY); } catch (e) { /* ignore */ }
+      updateDriveStatusBadge();
+    }
+
+    function updateDriveStatusBadge() {
+      const badge = document.getElementById('driveStatusBadge');
+      if (!badge) return;
+      const hasToken = !!getCachedDriveToken();
+      if (hasToken) {
+        badge.textContent = 'Oturum açık (~55 dk)';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (state.driveConfig.clientId) {
+        badge.textContent = 'Client ID kayıtlı (Oturum kapalı)';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
+      } else {
+        badge.textContent = 'Bağlı değil';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 text-slate-600';
+      }
+    }
+
+    function ensureGsiLoaded() {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+      if (gsiLoadingPromise) return gsiLoadingPromise;
+      gsiLoadingPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Google kimlik servisi yüklenemedi.'));
+        document.head.appendChild(s);
+      });
+      return gsiLoadingPromise;
+    }
+
+    async function requestDriveToken(silentOnly = false) {
+      const cached = getCachedDriveToken();
+      if (cached) return cached;
+      if (silentOnly) throw new Error('Oturum süresi doldu');
+      if (!state.driveConfig.clientId) throw new Error('Önce Hedefler & Yedek sekmesinden Google OAuth Client ID girin.');
+      await ensureGsiLoaded();
+      return new Promise((resolve, reject) => {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: state.driveConfig.clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          prompt: '',
+          callback: resp => {
+            if (resp && resp.access_token) {
+              setCachedDriveToken(resp.access_token, resp.expires_in || 3300);
+              resolve(resp.access_token);
+            } else {
+              reject(new Error('Drive yetkilendirmesi tamamlanamadı.'));
+            }
+          }
+        });
+        client.requestAccessToken();
+      });
+    }
+
+    async function driveApiFetch(url, token, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: { Authorization: `Bearer ${token}`, ...(options.headers || {}) }
+      });
+      if (res.status === 401) {
+        clearCachedDriveToken();
+        throw new Error('Drive oturum süreniz doldu, lütfen yeniden Eşitleyin.');
+      }
+      if (!res.ok) throw new Error(`Drive hatası (${res.status})`);
+      return res;
+    }
+
+    async function findOrCreateDriveFile(token) {
+      const qFolder = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const folderRes = await driveApiFetch(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name)`, token);
+      const folderJson = await folderRes.json();
+      let folderId = folderJson.files && folderJson.files[0] ? folderJson.files[0].id : null;
+      if (!folderId) {
+        const createFolderRes = await driveApiFetch('https://www.googleapis.com/drive/v3/files', token, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+        });
+        folderId = (await createFolderRes.json()).id;
+      }
+
+      const qFile = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and '${folderId}' in parents and trashed=false`);
+      const fileRes = await driveApiFetch(`https://www.googleapis.com/drive/v3/files?q=${qFile}&fields=files(id,name,modifiedTime)`, token);
+      const fileJson = await fileRes.json();
+      return { folderId, file: fileJson.files && fileJson.files[0] ? fileJson.files[0] : null };
+    }
+
+    async function runDriveSync(mode = 'smart', silent = false) {
+      try {
+        const token = await requestDriveToken(silent);
+        const { folderId, file } = await findOrCreateDriveFile(token);
+        let remoteData = null;
+        if (file) {
+          const dl = await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, token);
+          remoteData = await dl.json();
+        }
+
+        const localHasReal = hasRealStudyData(state);
+        const remoteHasReal = remoteData && hasRealStudyData(remoteData);
+
+        // Boş cihaz koruması: boş cihaz asla Drive'daki dolu yedeği ezmez!
+        if (mode === 'pull' || (!localHasReal && remoteHasReal)) {
+          if (remoteData) {
+            mergeStateFromBackup(remoteData, 'replace');
+            state.hasUnsyncedChanges = false;
+            saveState(false);
+            updateUnsyncedIndicator();
+            applyTabAndRender(state.activeTab);
+            if (!silent) showToast('Drive yedeği cihaza aktarıldı.');
+          }
+          return;
+        }
+
+        // Yerel veriyi Drive'a yükle (POST / PATCH)
+        const payload = buildBackupPayload();
+        const metadata = file
+          ? { name: DRIVE_FILE_NAME }
+          : { name: DRIVE_FILE_NAME, parents: [folderId] };
+        const boundary = 'yks_boundary_' + Date.now();
+        const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+        const uploadUrl = file
+          ? `https://www.googleapis.com/upload/drive/v3/files/${file.id}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        await driveApiFetch(uploadUrl, token, {
+          method: file ? 'PATCH' : 'POST',
+          headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+          body
+        });
+
+        state.hasUnsyncedChanges = false;
+        state.lastBackupAt = `${formatDateTr(new Date().toISOString().slice(0, 10))} ${nowTimeStr()}`;
+        saveState(false);
+        updateUnsyncedIndicator();
+        if (!silent) showToast('Google Drive ile eşitlendi.');
+      } catch (err) {
+        if (!silent) showToast(err.message || 'Drive eşitleme başarısız.');
+      }
+    }
+
+    function scheduleAutoSync() {
+      if (autoSyncTimer) clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        if (getCachedDriveToken() && hasRealStudyData(state)) {
+          runDriveSync('smart', true);
+        }
+      }, 8000);
+    }
+
+    // Dosya / Pano Yedekleme
+    function buildBackupPayload() {
+      return JSON.stringify({
+        version: state.version,
+        exportedAt: new Date().toISOString(),
+        lastUpdated: state.lastUpdated,
+        targets: state.targets,
+        scratchpad: state.scratchpad,
+        exams: state.exams,
+        archivedExams: state.archivedExams,
+        planStartDate: state.planStartDate,
+        planItems: state.planItems,
+        archivedRounds: state.archivedRounds
+      }, null, 2);
+    }
+
+    function exportCsv() {
+      const headers = [
+        'Tarih', 'Tür', 'Deneme Adı', 'Toplam Net', 'Süre (dk)',
+        'TYT Türkçe', 'TYT Sosyal', 'TYT Mat', 'TYT Fen',
+        'AYT Mat', 'AYT Fizik', 'AYT Kimya', 'AYT Biyoloji', 'Not'
+      ];
+      const rows = sortedExams().map(e => {
+        const subNet = (t, k) => e.type === t ? formatNet(calcNet((e.subjects[k] || {}).d, (e.subjects[k] || {}).y)) : '';
+        return [
+          e.date, e.type, `"${(e.title || '').replace(/"/g, '""')}"`, formatNet(examTotalNet(e)), e.duration || '',
+          subNet('TYT', 'turkce'), subNet('TYT', 'sosyal'), subNet('TYT', 'matematik'), subNet('TYT', 'fen'),
+          subNet('AYT', 'matematik'), subNet('AYT', 'fizik'), subNet('AYT', 'kimya'), subNet('AYT', 'biyoloji'),
+          `"${(e.note || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yks_sayisal_netler_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Detaylı CSV indirildi.');
+    }
+
+    function exportJson() {
+      const blob = new Blob([buildBackupPayload()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yks_sayisal_yedek_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      state.lastBackupAt = `${formatDateTr(new Date().toISOString().slice(0, 10))} ${nowTimeStr()}`;
+      saveState(false);
+      showToast('JSON yedeği indirildi.');
+    }
+
+    function handleBackupImport(rawText) {
+      try {
+        const data = JSON.parse(rawText);
+        if (!Array.isArray(data.exams)) { showToast('Geçersiz JSON yedek dosyası.'); return; }
+        if (state.exams.length > 0 && data.exams.length > 0) {
+          openConfirmModal(
+            'Yedeği İçe Aktar',
+            `Yedekte ${data.exams.length} deneme var. Mevcut ${state.exams.length} kaydın üzerine yazılsın mı, yoksa birleştirilsin mi?`,
+            () => { mergeStateFromBackup(data, 'replace'); saveState(); applyTabAndRender(state.activeTab); },
+            'Birleştir',
+            () => { mergeStateFromBackup(data, 'merge'); saveState(); applyTabAndRender(state.activeTab); }
+          );
+        } else {
+          mergeStateFromBackup(data, 'replace');
+          saveState();
+          applyTabAndRender(state.activeTab);
+        }
+      } catch (err) {
+        showToast('JSON metni okunamadı.');
+      }
+    }
+
+    function copyBackupToClipboard() {
+      const payload = buildBackupPayload();
+      const done = () => {
+        state.lastBackupAt = `${formatDateTr(new Date().toISOString().slice(0, 10))} ${nowTimeStr()}`;
+        saveState(false);
+        showToast('Yedek JSON panoya kopyalandı.');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(done).catch(() => fallbackCopy(payload, done));
+      } else {
+        fallbackCopy(payload, done);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); onSuccess(); } catch (e) { showToast('Panoya kopyalanamadı.'); }
+      document.body.removeChild(ta);
+    }
+
+    function bindImeInput(el, onCommit) {
+      let composing = false;
+      el.addEventListener('compositionstart', () => { composing = true; });
+      el.addEventListener('compositionend', () => { composing = false; onCommit(el.value); });
+      el.addEventListener('input', () => { if (!composing) onCommit(el.value); });
+      el.addEventListener('change', () => onCommit(el.value));
+      el.addEventListener('blur', () => onCommit(el.value));
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => applyTabAndRender(btn.dataset.tab));
+      });
+      document.getElementById('quickAddBtn').addEventListener('click', () => applyTabAndRender('entry'));
+      document.getElementById('printSummaryBtn').addEventListener('click', () => {
+        if (state.activeTab !== 'dashboard') applyTabAndRender('dashboard');
+        setTimeout(() => window.print(), 150);
+      });
+      document.getElementById('driveSyncBtn').addEventListener('click', () => runDriveSync('smart', false));
+      document.getElementById('storageAlertClose').addEventListener('click', () => {
+        document.getElementById('storageAlertBanner').classList.add('hidden');
+      });
+
+      // Grafik Modları & Hızlı Hedef
+      document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartMode = btn.dataset.chartMode;
+          document.querySelectorAll('.chart-mode-btn').forEach(b => {
+            const active = b.dataset.chartMode === state.chartMode;
+            b.className = active
+              ? 'chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
+              : 'chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          });
+          renderChart();
+        });
+      });
+
+      const syncQuickTargets = () => {
+        state.targets = {
+          tyt: Math.max(0, Math.min(120, parseFloat(document.getElementById('quickTargetTyt').value) || 0)),
+          ayt: Math.max(0, Math.min(80, parseFloat(document.getElementById('quickTargetAyt').value) || 0))
+        };
+        saveState();
+        renderDashboard();
+      };
+      document.getElementById('quickTargetTyt').addEventListener('change', syncQuickTargets);
+      document.getElementById('quickTargetAyt').addEventListener('change', syncQuickTargets);
+
+      // Mobil IME Uyumlu Haftalık Not + Manuel Kaydet
+      const scratchEl = document.getElementById('scratchpadInput');
+      bindImeInput(scratchEl, val => {
+        if (state.scratchpad !== val) {
+          state.scratchpad = val;
+          saveState();
+        }
+      });
+      document.getElementById('saveScratchpadBtn').addEventListener('click', () => {
+        state.scratchpad = scratchEl.value;
+        saveState();
+        document.getElementById('scratchpadSaveLabel').textContent = `Kaydedildi (${nowTimeStr()})`;
+        showToast('Çalışma notu kaydedildi.');
+      });
+
+      // Yeni Deneme Formu
+      document.getElementById('typeBtnTyt').addEventListener('click', () => { state.entryType = 'TYT'; renderEntryForm(); });
+      document.getElementById('typeBtnAyt').addEventListener('click', () => { state.entryType = 'AYT'; renderEntryForm(); });
+      ['examTitle', 'examDate', 'examDuration', 'examNote'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { state.formDirty = true; });
+      });
+      document.getElementById('subjectInputsContainer').addEventListener('input', () => { state.formDirty = true; updateLiveTotals(); });
+      document.getElementById('subjectInputsContainer').addEventListener('click', e => {
+        const btn = e.target.closest('.step-btn');
+        if (!btn) return;
+        const row = btn.closest('.subject-row');
+        const input = row.querySelector(`.sub-input-${btn.dataset.field}`);
+        input.value = Math.max(0, (parseInt(input.value, 10) || 0) + parseInt(btn.dataset.delta, 10));
+        state.formDirty = true;
+        updateLiveTotals();
+      });
+      document.getElementById('saveExamBtn').addEventListener('click', saveNewExam);
+
+      // Geçmiş & Arşiv Olayları (Kart İçi Düzenleme + 2 Kademeli Silme)
+      document.querySelectorAll('.history-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.historyFilter = btn.dataset.filter;
+          state.inlineEditingId = null;
+          state.confirmDeleteId = null;
+          document.querySelectorAll('.history-filter-btn').forEach(b => {
+            const active = b.dataset.filter === state.historyFilter;
+            b.className = active
+              ? 'history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
+              : 'history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          });
+          renderHistory();
+        });
+      });
+      document.getElementById('historySearch').addEventListener('input', e => { state.historySearch = e.target.value; renderHistory(); });
+
+      document.getElementById('historyList').addEventListener('click', e => {
+        const card = e.target.closest('.inline-edit-card');
+        if (e.target.closest('.inline-cancel-btn')) {
+          state.inlineEditingId = null; renderHistory(); return;
+        }
+        if (e.target.closest('.inline-save-btn') && card) {
+          const exam = state.exams.find(x => x.id === card.dataset.id);
+          if (exam) {
+            exam.title = card.querySelector('.inline-edit-title').value.trim() || exam.title;
+            exam.date = card.querySelector('.inline-edit-date').value || exam.date;
+            exam.note = card.querySelector('.inline-edit-note').value.trim();
+            exam.isSample = false;
+            card.querySelectorAll('.inline-sub-input').forEach(inp => {
+              const subKey = inp.dataset.sub;
+              const field = inp.dataset.field;
+              const max = Number(inp.getAttribute('max'));
+              if (!exam.subjects[subKey]) exam.subjects[subKey] = { d: 0, y: 0 };
+              exam.subjects[subKey][field] = Math.max(0, Math.min(max, parseInt(inp.value, 10) || 0));
+            });
+            state.inlineEditingId = null;
+            saveState();
+            renderHistory();
+            showToast('Deneme kartı güncellendi.');
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest('.inline-edit-btn');
+        if (editBtn) { state.inlineEditingId = editBtn.dataset.id; state.confirmDeleteId = null; renderHistory(); return; }
+
+        const dupBtn = e.target.closest('.dup-exam-btn');
+        if (dupBtn) {
+          const src = state.exams.find(x => x.id === dupBtn.dataset.id);
+          if (src) {
+            const copy = JSON.parse(JSON.stringify(src));
+            copy.id = 'exam-' + Date.now(); copy.isSample = false; copy.title = `${src.title} (Kopya)`;
+            copy.date = new Date().toISOString().slice(0, 10);
+            state.exams.push(copy);
+            saveState(); updateHistoryBadge(); renderHistory();
+            showToast('Deneme kopyalandı.');
+          }
+          return;
+        }
+
+        const archBtn = e.target.closest('.archive-exam-btn');
+        if (archBtn) {
+          const idx = state.exams.findIndex(x => x.id === archBtn.dataset.id);
+          if (idx !== -1) {
+            const [item] = state.exams.splice(idx, 1);
+            item.archivedAt = new Date().toISOString();
+            state.archivedExams.push(item);
+            saveState(); updateHistoryBadge(); renderHistory();
+            showToast('Deneme arşive taşındı.');
+          }
+          return;
+        }
+
+        const restoreBtn = e.target.closest('.restore-arch-btn');
+        if (restoreBtn) {
+          const idx = state.archivedExams.findIndex(x => x.id === restoreBtn.dataset.id);
+          if (idx !== -1) {
+            const [item] = state.archivedExams.splice(idx, 1);
+            delete item.archivedAt;
+            state.exams.push(item);
+            saveState(); updateHistoryBadge(); renderHistory();
+            showToast('Deneme arşivden geri alındı.');
+          }
+          return;
+        }
+
+        const askDel = e.target.closest('.ask-del-btn');
+        if (askDel) { state.confirmDeleteId = askDel.dataset.id; renderHistory(); return; }
+        if (e.target.closest('.confirm-del-no')) { state.confirmDeleteId = null; renderHistory(); return; }
+        const yesDel = e.target.closest('.confirm-del-yes');
+        if (yesDel) {
+          const exam = state.exams.find(x => x.id === yesDel.dataset.id);
+          if (exam) {
+            lastDeletedExam = JSON.parse(JSON.stringify(exam));
+            state.exams = state.exams.filter(x => x.id !== exam.id);
+            state.confirmDeleteId = null;
+            saveState(); updateHistoryBadge(); renderHistory();
+            showToast('Deneme silindi.', true);
+          }
+        }
+      });
+
+      // Tekrar Planı (Zincirleme Tarih + Sıralama + Arşiv)
+      document.getElementById('planStartDate').addEventListener('change', e => {
+        state.planStartDate = e.target.value || new Date().toISOString().slice(0, 10);
+        saveState(); renderPlan();
+      });
+      document.getElementById('addPlanBlockBtn').addEventListener('click', () => {
+        const title = document.getElementById('newPlanTitle').value.trim();
+        const days = Math.max(0.5, parseFloat(document.getElementById('newPlanDays').value) || 1);
+        if (!title) { showToast('Lütfen ders veya konu adı girin.'); return; }
+        state.planItems.push({ id: 'plan-' + Date.now(), title, days, isBreak: false });
+        document.getElementById('newPlanTitle').value = '';
+        saveState(); renderPlan();
+      });
+      document.getElementById('addPlanBreakBtn').addEventListener('click', () => {
+        state.planItems.push({ id: 'plan-' + Date.now(), title: 'Mola / Dinlenme Günü', days: 1, isBreak: true });
+        saveState(); renderPlan();
+      });
+      document.getElementById('planListContainer').addEventListener('click', e => {
+        const up = e.target.closest('.plan-move-up');
+        if (up) {
+          const i = Number(up.dataset.idx);
+          if (i > 0) { [state.planItems[i - 1], state.planItems[i]] = [state.planItems[i], state.planItems[i - 1]]; saveState(); renderPlan(); }
+          return;
+        }
+        const down = e.target.closest('.plan-move-down');
+        if (down) {
+          const i = Number(down.dataset.idx);
+          if (i < state.planItems.length - 1) { [state.planItems[i + 1], state.planItems[i]] = [state.planItems[i], state.planItems[i + 1]]; saveState(); renderPlan(); }
+          return;
+        }
+        const deltaBtn = e.target.closest('.plan-delta');
+        if (deltaBtn) {
+          const i = Number(deltaBtn.dataset.idx);
+          const d = Number(deltaBtn.dataset.delta);
+          state.planItems[i].days = Math.max(0.5, Math.round((state.planItems[i].days + d) * 10) / 10);
+          saveState(); renderPlan();
+          return;
+        }
+        const del = e.target.closest('.plan-del');
+        if (del) {
+          state.planItems.splice(Number(del.dataset.idx), 1);
+          saveState(); renderPlan();
+        }
+      });
+      document.getElementById('archivePlanRoundBtn').addEventListener('click', () => {
+        if (!state.planItems.length) { showToast('Arşivlenecek plan bloğu yok.'); return; }
+        const totalDays = state.planItems.reduce((s, it) => s + (Number(it.days) || 0), 0);
+        const endDate = addDaysToDate(state.planStartDate, totalDays);
+        state.archivedRounds.push({
+          id: 'round-' + Date.now(),
+          title: `${state.archivedRounds.length + 1}. Tekrar Turu`,
+          startDate: state.planStartDate,
+          endDate,
+          totalDays,
+          items: JSON.parse(JSON.stringify(state.planItems))
+        });
+        saveState(); renderPlan();
+        showToast('Tekrar turu tam kopyasıyla arşivlendi.');
+      });
+      document.getElementById('archivedRoundsList').addEventListener('click', e => {
+        const btn = e.target.closest('.restore-round-btn');
+        if (!btn) return;
+        const idx = state.archivedRounds.findIndex(r => r.id === btn.dataset.id);
+        if (idx !== -1) {
+          const [round] = state.archivedRounds.splice(idx, 1);
+          state.planStartDate = round.startDate;
+          state.planItems = JSON.parse(JSON.stringify(round.items));
+          saveState(); renderPlan();
+          showToast('Tekrar turu geri alındı.');
+        }
+      });
+
+      // Ayarlar, Drive, Yedekleme & Seçici Sıfırlama
+      document.getElementById('saveTargetsBtn').addEventListener('click', () => {
+        state.targets = {
+          tyt: Math.max(0, Math.min(120, parseFloat(document.getElementById('targetTytInput').value) || 0)),
+          ayt: Math.max(0, Math.min(80, parseFloat(document.getElementById('targetAytInput').value) || 0))
+        };
+        saveState(); showToast('Hedef netler güncellendi.'); renderDashboard();
+      });
+
+      document.getElementById('saveDriveConfigBtn').addEventListener('click', () => {
+        state.driveConfig.clientId = document.getElementById('driveClientIdInput').value.trim();
+        saveState(false);
+        updateDriveStatusBadge();
+        showToast('Drive Client ID kaydedildi.');
+      });
+      document.getElementById('driveSmartSyncBtn').addEventListener('click', () => runDriveSync('smart', false));
+      document.getElementById('drivePullBtn').addEventListener('click', () => runDriveSync('pull', false));
+      document.getElementById('driveLogoutBtn').addEventListener('click', () => { clearCachedDriveToken(); showToast('Drive oturum önbelleği temizlendi.'); });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+      document.getElementById('copyBackupBtn').addEventListener('click', copyBackupToClipboard);
+      document.getElementById('pasteBackupBtn').addEventListener('click', () => {
+        document.getElementById('pasteJsonTextarea').value = '';
+        document.getElementById('pasteModal').classList.remove('hidden');
+      });
+      document.getElementById('pasteModalCancel').addEventListener('click', () => document.getElementById('pasteModal').classList.add('hidden'));
+      document.getElementById('pasteModalApply').addEventListener('click', () => {
+        const txt = document.getElementById('pasteJsonTextarea').value.trim();
+        document.getElementById('pasteModal').classList.add('hidden');
+        if (txt) handleBackupImport(txt);
+      });
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => handleBackupImport(ev.target.result);
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        openConfirmModal('Örnek Verileri Yükle', 'Mevcut kayıtların yerine örnek 12. sınıf MF denemeleri yüklensin mi?', () => {
+          state.exams = JSON.parse(JSON.stringify(SAMPLE_EXAMS));
+          state.planItems = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+          saveState(); applyTabAndRender(state.activeTab); showToast('Örnek veriler yüklendi.');
+        });
+      });
+
+      document.getElementById('clearStudyBtn').addEventListener('click', () => {
+        openConfirmModal('Çalışma Verilerini Temizle', 'Denemeler, arşiv ve tekrar planı silinecek; hedefleriniz ve Drive Client ID korunacak. Emin misiniz?', () => {
+          state.exams = []; state.archivedExams = []; state.planItems = []; state.archivedRounds = []; state.scratchpad = '';
+          saveState(); applyTabAndRender(state.activeTab); showToast('Çalışma verileri temizlendi.');
+        });
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        openConfirmModal('Tüm Verileri Temizle', 'Tüm denemeler, hedefler, ayarlar ve Drive yapılandırması silinecek. Emin misiniz?', () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+          clearCachedDriveToken();
+          state.exams = []; state.archivedExams = []; state.planItems = []; state.archivedRounds = [];
+          state.scratchpad = ''; state.targets = { ...DEFAULT_TARGETS }; state.driveConfig = { clientId: '' };
+          state.hasUnsyncedChanges = false; state.lastBackupAt = null; state.lastSavedAt = null;
+          updateUnsyncedIndicator(); updateStorageFooter(); applyTabAndRender(state.activeTab);
+          showToast('Tüm veriler temizlendi.');
+        });
+      });
+
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (!lastDeletedExam) return;
+        state.exams.push(lastDeletedExam);
+        lastDeletedExam = null;
+        saveState(); updateHistoryBadge(); applyTabAndRender(state.activeTab);
+        showToast('Silinen deneme geri yüklendi.');
+      });
+
+      document.getElementById('confirmModalCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModalAlt').addEventListener('click', () => {
+        if (typeof pendingModalAltAction === 'function') pendingModalAltAction();
+        closeConfirmModal();
+      });
+      document.getElementById('confirmModalOk').addEventListener('click', () => {
+        if (typeof pendingModalAction === 'function') pendingModalAction();
+        closeConfirmModal();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirmModal();
+          if (!document.getElementById('pasteModal').classList.contains('hidden')) document.getElementById('pasteModal').classList.add('hidden');
+          if (state.inlineEditingId) { state.inlineEditingId = null; renderHistory(); }
+        }
+      });
+
+      window.addEventListener('beforeunload', e => {
+        if (state.formDirty || state.hasUnsyncedChanges) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initEvents();
+      updateHistoryBadge();
+      renderEntryForm();
+      renderDashboard();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
